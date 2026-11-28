@@ -15,6 +15,10 @@ import { injectStyle, waitFor } from "../../core/dom";
  * 3. 把左侧热词占位区替换为原生 <input>（热词文本作为 placeholder）；
  * 4. 点击「搜索」按钮或输入框内回车 → 整页跳转到移动版搜索结果页；
  * 5. MutationObserver 监听 main 子树，React 重绘冲掉改造后自动重新执行。
+ *
+ * 另：顶栏放大镜图标是另一个假搜索入口（点击先尝试 zhihu:// 深链，
+ * 失败后跳 /oia/search App 下载中间页），在全站范围内捕获拦截，
+ * 同样跳转移动版搜索落地页。
  */
 
 const SEARCH_URL = "https://www.zhihu.com/search?type=content&q=";
@@ -35,14 +39,18 @@ function findSearchBar(
     }
     node = walker.nextNode() as HTMLElement | null;
   }
-  if (!leaf) return null;
+  if (!leaf) {
+    return null;
+  }
 
   // 向上取「文本长度 < 40」的最大祖先：栏内文本 = 热词 + 搜索，很短；
   // 再往上会并入头部/信息流，文本暴增
   let bar = leaf;
   let cur = leaf.parentElement;
   while (cur && cur !== main) {
-    if ((cur.textContent || "").trim().length >= 40) break;
+    if ((cur.textContent || "").trim().length >= 40) {
+      break;
+    }
     bar = cur;
     cur = cur.parentElement;
   }
@@ -51,7 +59,9 @@ function findSearchBar(
 
 /** 把搜索栏改造为可用状态（幂等） */
 function enhance(bar: HTMLElement, searchLeaf: HTMLElement): void {
-  if (bar.hasAttribute(MARK_ATTR)) return;
+  if (bar.hasAttribute(MARK_ATTR)) {
+    return;
+  }
 
   // 布局行：搜索叶子向上，第一个「有多个子元素」的父容器。
   // 其直接子元素中，包含搜索叶子的是按钮分支，其余是输入区
@@ -64,11 +74,15 @@ function enhance(bar: HTMLElement, searchLeaf: HTMLElement): void {
     buttonBranch = buttonBranch.parentElement;
   }
   const row = buttonBranch.parentElement;
-  if (!row) return;
+  if (!row) {
+    return;
+  }
   const inputArea = [...row.children].find((c) => c !== buttonBranch) as
     | HTMLElement
     | undefined;
-  if (!inputArea) return;
+  if (!inputArea) {
+    return;
+  }
 
   // 热词文本复用为 placeholder
   const hotword = (inputArea.textContent || "").trim();
@@ -87,7 +101,9 @@ function enhance(bar: HTMLElement, searchLeaf: HTMLElement): void {
   };
 
   input.addEventListener("keydown", (ev) => {
-    if ((ev as KeyboardEvent).key === "Enter") doSearch();
+    if ((ev as KeyboardEvent).key === "Enter") {
+      doSearch();
+    }
     ev.stopPropagation();
   });
 
@@ -111,14 +127,66 @@ function enhance(bar: HTMLElement, searchLeaf: HTMLElement): void {
   bar.setAttribute(MARK_ATTR, "1");
 }
 
+/**
+ * 判断点击目标是否为顶栏放大镜图标。
+ * 语义锚点：先找文本为「打开App」的 button，取其父容器（右侧操作组）；
+ * 组内「非 Button、不含 Button、内含 svg、无文本」的子元素即放大镜
+ * （⋮ 菜单是 Button 或内含 Button，「打开App」是 Button，均天然排除）。
+ */
+function isMagnifierClick(target: Element): boolean {
+  const buttons = document.querySelectorAll("button");
+  for (const btn of buttons) {
+    if ((btn.textContent || "").trim() !== "打开App") {
+      continue;
+    }
+    const group = btn.parentElement;
+    if (!group) {
+      continue;
+    }
+    for (const child of group.children) {
+      const isBareIcon =
+        child.tagName !== "BUTTON" &&
+        !child.querySelector("button") &&
+        child.querySelector("svg") &&
+        !(child.textContent || "").trim();
+      if (isBareIcon && child.contains(target)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export const searchEntry: Feature = {
   name: "恢复移动端搜索栏",
 
   matches(url) {
-    return url.hostname === "www.zhihu.com" && url.pathname === "/";
+    return url.hostname === "www.zhihu.com";
   },
 
   init() {
+    // 顶栏放大镜拦截：全站生效，跳移动版搜索落地页（带真实输入框与热词）
+    document.addEventListener(
+      "click",
+      (ev) => {
+        const target = ev.target;
+        if (!(target instanceof Element)) {
+          return;
+        }
+        if (isMagnifierClick(target)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          window.location.assign(SEARCH_URL);
+        }
+      },
+      true
+    );
+
+    // 搜索栏改造仅首页存在
+    if (window.location.pathname !== "/") {
+      return;
+    }
+
     injectStyle(
       `.${INPUT_CLASS}{width:100%;height:100%;border:none;outline:none;` +
         `background:transparent;font:inherit;color:inherit;padding:0;margin:0}` +
@@ -140,7 +208,9 @@ export const searchEntry: Feature = {
         // 无限下滑会持续触发 DOM 变更，这里 500ms 节流，避免频繁全树扫描
         let pending = false;
         new MutationObserver(() => {
-          if (pending) return;
+          if (pending) {
+            return;
+          }
           pending = true;
           window.setTimeout(() => {
             pending = false;

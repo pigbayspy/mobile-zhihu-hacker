@@ -41,11 +41,15 @@ export const infiniteFeed: Feature = {
     window.addEventListener(
       "scroll",
       () => {
-        if (busy || !loadMore) return;
+        if (busy || !loadMore) {
+          return;
+        }
         const nearBottom =
           window.innerHeight + window.scrollY >=
           document.body.scrollHeight - BOTTOM_THRESHOLD_PX;
-        if (!nearBottom) return;
+        if (!nearBottom) {
+          return;
+        }
 
         busy = true;
         try {

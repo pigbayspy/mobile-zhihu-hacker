@@ -16,7 +16,9 @@ export function findFiberProp(
   maxHops = 60
 ): ((...args: unknown[]) => unknown) | null {
   const key = Object.keys(element).find((k) => k.startsWith("__reactFiber$"));
-  if (!key) return null;
+  if (!key) {
+    return null;
+  }
 
   let fiber: FiberLike | null | undefined =
     (element as unknown as Record<string, FiberLike>)[key];
