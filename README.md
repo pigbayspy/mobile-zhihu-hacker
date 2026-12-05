@@ -14,6 +14,7 @@
 - **推荐流无限下滑**：解除移动版首页推荐流的加载截断，滚动到底部自动加载更多内容
 - **屏蔽 App 诱导组件**：隐藏「App 内打开」悬浮按钮和「是否在知乎 App 内阅读全文」弹窗（含遮罩层与滚动锁解除）
 - **恢复移动端搜索栏**：将首页假搜索框改造为可输入的真搜索框，直接跳转到移动版搜索结果页
+- **内嵌展开评论区**：为推荐流回答卡注入评论按钮、拦截文章卡评论按钮的拉 App 行为，点击后在卡片内直接展开/收起完整评论区，全程零跳转（同一时间只展开一张卡片）
 
 ## 特性
 
@@ -34,6 +35,7 @@ Zhihu's mobile web version deliberately restricts certain features in its fronte
 - **Infinite feed scrolling**: removes the loading cutoff in the mobile homepage feed; more content loads automatically as you approach the bottom
 - **Block app-promotion components**: hides the "Open in App" floating button and the "Read in Zhihu App" modal (including its backdrop and scroll lock)
 - **Restore the mobile search bar**: turns the fake search box on the homepage into a real, typeable input that jumps straight to the mobile search results page
+- **Inline comment panel**: injects a comment button into answer cards in the feed and intercepts the article card's comment button (which otherwise forces the app-open flow); tapping expands or collapses the full comment section right inside the card with zero navigation (only one card's panel stays open at a time)
 
 ### Highlights
 

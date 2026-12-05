@@ -5,6 +5,10 @@ import pkg from "./package.json";
 // MAIN world 注入脚本必须是无 import/export 残留的 IIFE 单文件，
 // 因此使用 Vite library 模式输出 iife 格式。
 export default defineConfig({
+  // 构建时间戳注入到 __BUILD_TIME__ 占位符（页面端可读取，便于确认浏览器加载的是哪次构建）
+  define: {
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   build: {
     outDir: "dist",
     emptyOutDir: true,
