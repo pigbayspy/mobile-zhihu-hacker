@@ -2,9 +2,12 @@
 
 [![CI](https://github.com/pigbayspy/mobile-zhihu-hacker/actions/workflows/ci.yml/badge.svg)](https://github.com/pigbayspy/mobile-zhihu-hacker/actions/workflows/ci.yml)
 
-知乎移动网页版功能增强 Edge 浏览器扩展（Manifest V3）。
+知乎移动网页版功能增强 Edge 浏览器扩展
+
+[下载地址](https://microsoftedge.microsoft.com/addons/detail/hmojmaemhahkhapmkdnkpchpkdngojlm)
 
 知乎移动网页版通过前端代码人为限制了部分功能（如推荐流无法无限下滑、频繁弹出 App 诱导组件），本扩展在页面主世界注入脚本解除这些限制。
+注意本扩展只在移动端可用
 
 ## 当前功能
 
@@ -22,7 +25,7 @@
 
 ## English
 
-A Microsoft Edge extension (Manifest V3) that enhances the mobile web version of Zhihu.
+A Microsoft Edge extension that enhances the mobile web version of Zhihu.
 
 Zhihu's mobile web version deliberately restricts certain features in its frontend code (e.g., the recommendation feed cannot scroll infinitely, and app-promotion components pop up frequently). This extension injects scripts into the page's main world to lift these restrictions.
 
